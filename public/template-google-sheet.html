@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Template_DanhSachLop_ULIS - Google Trang tính</title>
+  
+  <!-- Favicon (Google Sheets style icon) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%230F9D58' d='M29,4H11C9.3,4,8,5.3,8,7v34c0,1.7,1.3,3,3,3h26c1.7,0,3-1.3,3-3V15L29,4z'/%3E%3Cpath fill='%23E8F5E9' d='M28,4v12h12L28,4z'/%3E%3Cpath fill='%23FFFFFF' d='M14 22h20v4H14zm0 6h20v4H14zm0 6h20v4H14z'/%3E%3C/svg%3E">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- ExcelJS & FileSaver for Export -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      user-select: text;
+    }
+    .sheet-grid th, .sheet-grid td {
+      border: 1px solid #d1d5db;
+    }
+    .sheet-grid th {
+      background-color: #f3f4f6;
+      font-weight: 500;
+      color: #4b5563;
+      text-align: center;
+      font-size: 11px;
+    }
+    .sheet-cell {
+      padding: 4px 8px;
+      outline: none;
+      white-space: nowrap;
+      font-family: "Times New Roman", Times, serif;
+    }
+    .sheet-cell:focus {
+      outline: 2px solid #1a73e8 !important;
+      outline-offset: -1px;
+      z-index: 10;
+      position: relative;
+    }
+    .bg-header-blue {
+      background-color: #A4C2F4 !important;
+    }
+    .bg-colheader-blue {
+      background-color: #C9DAF8 !important;
+    }
+    .border-table-cell {
+      border: 1px solid #000000 !important;
+    }
+  </style>
+</head>
+<body class="bg-[#f8f9fa] h-screen flex flex-col text-slate-800 overflow-hidden">
+
+  <!-- Top Google Sheets Brand & File Menu Bar -->
+  <header class="bg-white border-b border-slate-200 shrink-0">
+    <!-- Row 1: Logo, Title, Controls -->
+    <div class="px-4 py-2 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Google Sheets Icon -->
+        <a href="/" title="Trang chủ ULIS Hub" class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors">
+          <svg class="w-8 h-8" viewBox="0 0 48 48">
+            <path fill="#0F9D58" d="M29,4H11C9.3,4,8,5.3,8,7v34c0,1.7,1.3,3,3,3h26c1.7,0,3-1.3,3-3V15L29,4z"/>
+            <path fill="#0B8043" d="M28,4v12h12L28,4z"/>
+            <path fill="#FFFFFF" d="M14 20h20v3H14zm0 5h20v3H14zm0 5h20v3H14zm0 5h12v3H14z"/>
+          </svg>
+        </a>
+
+        <div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="doc-title" value="Template_DanhSachLop_ULIS" class="font-medium text-slate-800 text-base hover:border-slate-300 border border-transparent rounded px-1.5 py-0.5 focus:border-blue-500 focus:bg-white bg-transparent outline-none transition-colors max-w-xs sm:max-w-md">
+            <span class="text-xs text-slate-400 cursor-pointer hover:text-amber-500" title="Đánh dấu sao"><i class="fa-regular fa-star"></i></span>
+            <span class="text-xs text-slate-400 cursor-pointer hover:text-slate-600" title="Di chuyển thư mục"><i class="fa-regular fa-folder"></i></span>
+            <span class="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 flex items-center gap-1 font-semibold">
+              <i class="fa-solid fa-cloud-check text-emerald-600"></i> Đúng 100% định dạng file mẫu (Times New Roman, #A4C2F4, #C9DAF8, Rows 1-37)
+            </span>
+          </div>
+
+          <!-- Menu Items -->
+          <div class="flex items-center gap-3 text-xs text-slate-600 mt-1 pl-1">
+            <button onclick="downloadAsExcel()" class="hover:text-slate-900 cursor-pointer">Tệp (File)</button>
+            <button onclick="copyAllTable()" class="hover:text-slate-900 cursor-pointer">Chỉnh sửa (Edit)</button>
+            <span class="text-slate-400">|</span>
+            <button onclick="downloadAsExcel()" class="hover:text-emerald-800 font-bold cursor-pointer text-emerald-700 flex items-center gap-1">
+              <i class="fa-solid fa-download"></i> Tải về Excel chuẩn (.xlsx)
+            </button>
+            <button onclick="copyAllTable()" class="hover:text-blue-800 font-bold cursor-pointer text-blue-700 flex items-center gap-1">
+              <i class="fa-solid fa-copy"></i> Sao chép bảng
+            </button>
+            <button onclick="sendBackToHub()" class="hover:text-indigo-800 font-bold cursor-pointer text-indigo-700 flex items-center gap-1">
+              <i class="fa-solid fa-arrow-left"></i> Quay lại ULIS Hub
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="downloadAsExcel()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow-sm flex items-center gap-1.5 cursor-pointer transition-colors">
+          <i class="fa-solid fa-file-excel"></i>
+          <span>Tải file Excel chuẩn (.xlsx)</span>
+        </button>
+        <button type="button" onclick="copyAllTable()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg shadow-sm flex items-center gap-1.5 cursor-pointer transition-colors">
+          <i class="fa-solid fa-copy"></i>
+          <span>Sao chép bảng</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 2: Standard Sheets Toolbar -->
+    <div class="px-4 py-1.5 bg-[#edf2fa] border-t border-slate-200 flex items-center gap-2 text-xs text-slate-700 overflow-x-auto">
+      <button onclick="undo()" title="Hoàn tác (Ctrl+Z)" class="p-1.5 hover:bg-slate-200 rounded cursor-pointer"><i class="fa-solid fa-rotate-left"></i></button>
+      <button onclick="window.print()" title="In bảng tính" class="p-1.5 hover:bg-slate-200 rounded cursor-pointer"><i class="fa-solid fa-print"></i></button>
+      <div class="h-4 w-px bg-slate-300"></div>
+      <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-medium">100%</span>
+      <div class="h-4 w-px bg-slate-300"></div>
+      <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-serif font-bold text-slate-800">Times New Roman</span>
+      <div class="h-4 w-px bg-slate-300"></div>
+      <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-mono">11pt / 12pt / 14pt</span>
+      <div class="h-4 w-px bg-slate-300"></div>
+      <button class="p-1.5 bg-slate-200/80 rounded font-bold cursor-pointer">B</button>
+      <button class="p-1.5 hover:bg-slate-200 rounded italic cursor-pointer">I</button>
+      <div class="h-4 w-px bg-slate-300"></div>
+      <div class="flex items-center gap-1 text-[11px] text-blue-900 bg-blue-100/70 px-2 py-0.5 rounded font-semibold">
+        <i class="fa-solid fa-shield-halved text-blue-600"></i>
+        <span>Định dạng chuẩn 100% theo hướng dẫn file mẫu ULIS</span>
+      </div>
+      <div class="ml-auto text-[11px] text-slate-500 hidden sm:block">
+        Trang tính đang hoạt động: <strong class="text-slate-800">DanhSachLop</strong>
+      </div>
+    </div>
+
+    <!-- Row 3: Formula Bar -->
+    <div class="px-4 py-1 bg-white border-t border-slate-200 flex items-center gap-2 text-xs text-slate-600">
+      <div id="active-cell-ref" class="w-16 font-mono font-bold text-center text-slate-700 bg-slate-100 py-0.5 rounded border border-slate-300">
+        A1
+      </div>
+      <span class="font-serif italic text-slate-400 font-bold">fx</span>
+      <input type="text" id="formula-bar-input" value="ĐẠI HỌC QUỐC GIA HÀ NỘI" class="w-full text-xs text-slate-800 px-2 py-0.5 border border-slate-200 rounded focus:border-blue-500 focus:outline-none">
+    </div>
+  </header>
+
+  <!-- Banner Notification -->
+  <div class="bg-blue-50 border-b border-blue-200 px-4 py-2 text-xs flex items-center justify-between gap-3 shrink-0">
+    <div class="flex items-center gap-2 text-blue-950 font-medium">
+      <i class="fa-solid fa-circle-check text-blue-600 text-sm"></i>
+      <span>File template đã được thiết lập đúng 100% quy định: Font <strong>Times New Roman</strong>, nền <strong>#A4C2F4</strong> (Rows 1-2), nền <strong>#C9DAF8</strong> (Rows 5-6 gộp dọc), Row 4 để trống, chiều cao hàng chuẩn và dòng tổng kết gộp A37:C37 in nghiêng.</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" onclick="downloadAsExcel()" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded text-xs cursor-pointer flex items-center gap-1 shadow-2xs">
+        <i class="fa-solid fa-download"></i> Tải file Excel (.xlsx)
+      </button>
+      <button type="button" onclick="copyAllTable()" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded text-xs cursor-pointer flex items-center gap-1 shadow-2xs">
+        <i class="fa-solid fa-clipboard-check"></i> Sao chép bảng
+      </button>
+    </div>
+  </div>
+
+  <!-- Spreadsheet Grid Workspace -->
+  <main class="flex-1 overflow-auto bg-slate-200 p-4 relative">
+    <div class="bg-white shadow-md border border-slate-300 inline-block min-w-full">
+      <table id="roster-table" class="sheet-grid border-collapse w-full text-left">
+        <!-- Colgroup sizing strictly following specs (A: 5.67, B: 24.33, C: 36.33, D: 22.89, E: 23.22) -->
+        <colgroup>
+          <col style="width: 42px;">   <!-- Row index header -->
+          <col style="width: 55px;">   <!-- A: STT (5.67) -->
+          <col style="width: 190px;">  <!-- B: MSSV (24.33) -->
+          <col style="width: 290px;">  <!-- C: HỌ VÀ TÊN (36.33) -->
+          <col style="width: 180px;">  <!-- D: NGÀY SINH (22.89) -->
+          <col style="width: 185px;">  <!-- E: NƠI SINH (23.22) -->
+        </colgroup>
+
+        <!-- Column Letters (A, B, C, D, E) -->
+        <thead>
+          <tr>
+            <th class="w-10 bg-slate-200 border-r border-b border-slate-300"></th>
+            <th class="border-b border-slate-300 font-bold">A</th>
+            <th class="border-b border-slate-300 font-bold">B</th>
+            <th class="border-b border-slate-300 font-bold">C</th>
+            <th class="border-b border-slate-300 font-bold">D</th>
+            <th class="border-b border-slate-300 font-bold">E</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <!-- ROW 1: Height 27pt (36px). A1:B1 Merge, C1:E1 Merge. Bg: #A4C2F4 -->
+          <tr style="height: 36px;">
+            <th class="bg-slate-100 font-mono text-slate-500 select-none">1</th>
+            <td colspan="2" contenteditable="true" class="sheet-cell bg-header-blue text-center text-slate-900 text-[11pt]">
+              ĐẠI HỌC QUỐC GIA HÀ NỘI
+            </td>
+            <td colspan="3" contenteditable="true" class="sheet-cell bg-header-blue font-bold text-center text-slate-900 text-[14pt]">
+              DANH SÁCH LỚP ......
+            </td>
+          </tr>
+
+          <!-- ROW 2: Height 27pt (36px). A2:B2 Merge, C2:E2 Merge. Bg: #A4C2F4 -->
+          <tr style="height: 36px;">
+            <th class="bg-slate-100 font-mono text-slate-500 select-none">2</th>
+            <td colspan="2" contenteditable="true" class="sheet-cell bg-header-blue font-bold text-center text-slate-900 text-[11pt]">
+              TRƯỜNG ĐẠI HỌC NGOẠI NGỮ
+            </td>
+            <td colspan="3" contenteditable="true" class="sheet-cell bg-header-blue text-center text-slate-900 text-[14pt]">
+              HỌC KỲ ..... NĂM HỌC: ...... - .......
+            </td>
+          </tr>
+
+          <!-- ROW 3: Height 21pt (28px). C3:E3 Merge. Bold, left-aligned, white background -->
+          <tr style="height: 28px;">
+            <th class="bg-slate-100 font-mono text-slate-500 select-none">3</th>
+            <td contenteditable="true" class="sheet-cell bg-white border border-transparent"></td>
+            <td contenteditable="true" class="sheet-cell bg-white border border-transparent"></td>
+            <td colspan="3" contenteditable="true" class="sheet-cell bg-white font-bold text-left text-slate-900 text-[11pt]">
+              Lớp ………… Khoá ………… Khoa: …………
+            </td>
+          </tr>
+
+          <!-- ROW 4: Height 14.25pt (19px). A4:E4 để trống — Không nền, không viền -->
+          <tr style="height: 19px;" class="bg-white">
+            <th class="bg-slate-100 font-mono text-slate-500 select-none">4</th>
+            <td colspan="5" class="bg-white border-transparent"></td>
+          </tr>
+
+          <!-- ROWS 5–6: TIÊU ĐỀ BẢNG GỘP DỌC (A5:A6, B5:B6, C5:C6, D5:D6, E5:E6). Bg: #C9DAF8. All borders thin black -->
+          <!-- Row 5 -->
+          <tr style="height: 28px;">
+            <th class="bg-slate-100 font-mono text-slate-500 select-none">5</th>
+            <td rowspan="2" contenteditable="true" class="sheet-cell bg-colheader-blue font-bold text-center text-slate-900 border-table-cell text-[12pt] align-middle">
+              STT
+            </td>
+            <td rowspan="2" contenteditable="true" class="sheet-cell bg-colheader-blue font-bold text-center text-slate-900 border-table-cell text-[12pt] align-middle">
+              MSSV
+            </td>
+            <td rowspan="2" contenteditable="true" class="sheet-cell bg-colheader-blue font-bold text-center text-slate-900 border-table-cell text-[12pt] align-middle">
+              HỌ VÀ TÊN
+            </td>
+            <td rowspan="2" contenteditable="true" class="sheet-cell bg-colheader-blue font-bold text-center text-slate-900 border-table-cell text-[12pt] align-middle">
+              NGÀY SINH
+            </td>
+            <td rowspan="2" contenteditable="true" class="sheet-cell bg-colheader-blue font-bold text-center text-slate-900 border-table-cell text-[12pt] align-middle">
+              NƠI SINH
+            </td>
+          </tr>
+          <!-- Row 6 (merged with Row 5) -->
+          <tr style="height: 0px;" class="hidden">
+            <th class="bg-slate-100 font-mono text-slate-500 select-none">6</th>
+          </tr>
+
+          <!-- ROWS 7 TO 36: DỮ LIỆU SINH VIÊN (30 dòng, Height 24pt ~ 32px) -->
+          <!-- Row 7 (STT 1) -->
+          <tr style="height: 32px;">
+            <th class="bg-slate-100 font-mono text-slate-500 select-none">7</th>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">1</td>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">23040112</td>
+            <td contenteditable="true" class="sheet-cell text-left border-table-cell text-[12pt]">Nguyễn Thu Hà</td>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">12/04/2005</td>
+            <td contenteditable="true" class="sheet-cell text-left border-table-cell text-[12pt]">Hà Nội</td>
+          </tr>
+
+          <!-- Row 8 (STT 2) -->
+          <tr style="height: 32px;">
+            <th class="bg-slate-100 font-mono text-slate-500 select-none">8</th>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">2</td>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">23040115</td>
+            <td contenteditable="true" class="sheet-cell text-left border-table-cell text-[12pt]">Lê Quang Minh</td>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">18/02/2005</td>
+            <td contenteditable="true" class="sheet-cell text-left border-table-cell text-[12pt]">Hải Phòng</td>
+          </tr>
+
+          <!-- Row 9 (STT 3) -->
+          <tr style="height: 32px;">
+            <th class="bg-slate-100 font-mono text-slate-500 select-none">9</th>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">3</td>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">23040120</td>
+            <td contenteditable="true" class="sheet-cell text-left border-table-cell text-[12pt]">Trần Bảo Ngọc</td>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">29/07/2005</td>
+            <td contenteditable="true" class="sheet-cell text-left border-table-cell text-[12pt]">Nam Định</td>
+          </tr>
+
+          <!-- Row 10 (STT 4) -->
+          <tr style="height: 32px;">
+            <th class="bg-slate-100 font-mono text-slate-500 select-none">10</th>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">4</td>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">23040125</td>
+            <td contenteditable="true" class="sheet-cell text-left border-table-cell text-[12pt]">Phạm Thị Mai Trang</td>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">14/01/2005</td>
+            <td contenteditable="true" class="sheet-cell text-left border-table-cell text-[12pt]">Nghệ An</td>
+          </tr>
+
+          <!-- Row 11 (STT 5) -->
+          <tr style="height: 32px;">
+            <th class="bg-slate-100 font-mono text-slate-500 select-none">11</th>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">5</td>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">23040131</td>
+            <td contenteditable="true" class="sheet-cell text-left border-table-cell text-[12pt]">Đỗ Hoàng Nam</td>
+            <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">05/09/2005</td>
+            <td contenteditable="true" class="sheet-cell text-left border-table-cell text-[12pt]">Quảng Ninh</td>
+          </tr>
+
+          <!-- Rows 12 to 36 (STT 6 to 30) -->
+          <script>
+            for (let i = 6; i <= 30; i++) {
+              const rowNum = i + 6;
+              document.write(`
+                <tr style="height: 32px;">
+                  <th class="bg-slate-100 font-mono text-slate-500 select-none">${rowNum}</th>
+                  <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]">${i}</td>
+                  <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]"></td>
+                  <td contenteditable="true" class="sheet-cell text-left border-table-cell text-[12pt]"></td>
+                  <td contenteditable="true" class="sheet-cell text-center border-table-cell text-[12pt]"></td>
+                  <td contenteditable="true" class="sheet-cell text-left border-table-cell text-[12pt]"></td>
+                </tr>
+              `);
+            }
+          </script>
+
+          <!-- ROW 37: DÒNG TỔNG KẾT CUỐI DANH SÁCH (Height 15.75pt ~ 21px). Gộp A37:C37. Không có viền. In nghiêng -->
+          <tr id="footer-row" style="height: 21px;">
+            <th class="bg-slate-100 font-mono text-slate-500 select-none">37</th>
+            <td colspan="3" contenteditable="true" class="sheet-cell italic text-left text-slate-800 text-[12pt] border border-transparent bg-white">
+              Danh sách này có ....... sinh viên
+            </td>
+            <td class="sheet-cell bg-white border border-transparent"></td>
+            <td class="sheet-cell bg-white border border-transparent"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Bottom Sheet Tabs Bar (Google Sheets Replica) -->
+  <footer class="bg-white border-t border-slate-300 px-4 py-1.5 flex items-center justify-between shrink-0 text-xs select-none">
+    <div class="flex items-center gap-1">
+      <button onclick="downloadAsExcel()" class="w-7 h-7 flex items-center justify-center rounded hover:bg-slate-100 text-slate-600 font-bold" title="Tải file Excel">
+        <i class="fa-solid fa-download text-xs"></i>
+      </button>
+      <button class="w-7 h-7 flex items-center justify-center rounded hover:bg-slate-100 text-slate-600" title="Tất cả trang tính">
+        <i class="fa-solid fa-bars text-xs"></i>
+      </button>
+
+      <!-- Active Tab: DanhSachLop -->
+      <div class="flex items-center gap-2 px-4 py-1 bg-white border-t-2 border-[#0F9D58] border-x border-slate-300 rounded-t font-semibold text-slate-800 shadow-2xs">
+        <i class="fa-solid fa-table text-emerald-600 text-xs"></i>
+        <span>DanhSachLop</span>
+        <i class="fa-solid fa-caret-down text-[10px] text-slate-400 ml-1"></i>
+      </div>
+    </div>
+
+    <!-- Status & Quick Sync -->
+    <div class="flex items-center gap-3 text-slate-500 text-xs">
+      <span>Định dạng: <strong>Times New Roman, #A4C2F4, #C9DAF8, Rows 1-37</strong></span>
+      <span class="text-slate-300">|</span>
+      <button onclick="copyAllTable()" class="text-blue-600 hover:underline font-semibold cursor-pointer">
+        Sao chép dữ liệu để tạo Google Sheet của riêng bạn
+      </button>
+    </div>
+  </footer>
+
+  <!-- Scripts for Interactive Features -->
+  <script>
+    // Cell focus and formula bar sync
+    document.addEventListener('focusin', (e) => {
+      if (e.target && e.target.classList.contains('sheet-cell')) {
+        const text = e.target.innerText;
+        document.getElementById('formula-bar-input').value = text;
+        
+        // Find row & col index
+        const cell = e.target;
+        const row = cell.parentElement;
+        const rowIndex = Array.from(row.parentElement.children).indexOf(row) + 1;
+        const colLetters = ['A', 'B', 'C', 'D', 'E'];
+        const colIndex = Array.from(row.children).indexOf(cell) - 1;
+        const colLetter = colLetters[colIndex] || 'A';
+        document.getElementById('active-cell-ref').innerText = `${colLetter}${rowIndex}`;
+      }
+    });
+
+    document.getElementById('formula-bar-input').addEventListener('input', (e) => {
+      const activeCell = document.querySelector('.sheet-cell:focus');
+      if (activeCell) {
+        activeCell.innerText = e.target.value;
+      }
+    });
+
+    // Download as exact Excel (.xlsx) file matching PDF guidelines
+    async function downloadAsExcel() {
+      try {
+        const res = await fetch('/Template_DanhSachLop_ULIS.xlsx');
+        if (res.ok) {
+          const blob = await res.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'Template_DanhSachLop_ULIS.xlsx';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.URL.revokeObjectURL(url);
+          return;
+        }
+      } catch (e) {
+        console.error('Fetch template failed:', e);
+      }
+      window.location.href = '/Template_DanhSachLop_ULIS.xlsx';
+    }
+
+    // Copy entire table to clipboard
+    function copyAllTable() {
+      let tsv = 'ĐẠI HỌC QUỐC GIA HÀ NỘI\t\tDANH SÁCH LỚP ......\t\t\n';
+      tsv += 'TRƯỜNG ĐẠI HỌC NGOẠI NGỮ\t\tHỌC KỲ ..... NĂM HỌC: ...... - .......\t\t\n';
+      tsv += '\t\tLớp ………… Khoá ………… Khoa: …………\t\t\n';
+      tsv += '\n'; // Row 4 trống
+      tsv += 'STT\tMSSV\tHỌ VÀ TÊN\tNGÀY SINH\tNƠI SINH\n';
+
+      const rows = document.querySelectorAll('#roster-table tbody tr');
+      for (let i = 5; i < rows.length; i++) {
+        const tr = rows[i];
+        if (tr.id === 'footer-row') continue;
+        const cells = tr.querySelectorAll('td');
+        if (cells.length >= 5) {
+          tsv += `${cells[0].innerText.trim()}\t${cells[1].innerText.trim()}\t${cells[2].innerText.trim()}\t${cells[3].innerText.trim()}\t${cells[4].innerText.trim()}\n`;
+        }
+      }
+      tsv += 'Danh sách này có ....... sinh viên\t\t\t\t';
+
+      navigator.clipboard.writeText(tsv).then(() => {
+        alert('Đã sao chép toàn bộ bảng mẫu chuẩn ULIS vào bộ nhớ tạm! Bạn có thể dán (Ctrl+V) vào Google Sheets hoặc Excel.');
+      }).catch(() => {
+        alert('Vui lòng cấp quyền clipboard để sao chép bảng tính.');
+      });
+    }
+
+    function sendBackToHub() {
+      if (window.opener) {
+        window.close();
+      } else {
+        window.location.href = '/';
+      }
+    }
+  </script>
+</body>
+</html>

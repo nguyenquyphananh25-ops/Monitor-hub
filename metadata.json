@@ -1,0 +1,8 @@
+{
+  "name": "Remix ULIS Class Monitor Hub",
+  "description": "Nền tảng số hỗ trợ tự động hóa công việc hành chính dành cho Lớp trưởng ULIS (Trường Đại học Ngoại ngữ – ĐHQGHN)",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
